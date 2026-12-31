@@ -12,6 +12,23 @@ A markdown string ending `Table: Caption {#tbl-md}` sets the table's `id="tbl-md
 Found 2026-10-21 by a probe for 7.6.1, unchanged by it (it failed before too). The cell label
 route works. Options: document the cell label as the way, or emit the markup Quarto registers.
 
+## [gt-df] `GT.df`: the ingested DataFrame as a public property
+
+`GT(markdown_string)` offers no public way to get the parsed frame back: `GT` keeps the input
+(`_data`) and the IR (`doc`), and the frame `_ingest` returns is a local inside `build`.
+Requested 2026-12-31; deferred to the next GT change, since it needs a version bump. The
+workarounds until then are the private `engine.build._from_markdown(md, gt.spec)`, or
+rebuilding from `gt.doc`, which returns formatted text and not values.
+
+Proposal: rename `_ingest` to a public `ingest`, add a lazy `GT.df` cached property that
+returns its frame for any input (DataFrame, Series, list of rows, markdown string), and have
+`doc` build from the same call. About ten lines plus tests.
+
+Open question: for markdown input every cell is a string, markers included, because
+`_from_markdown` does no type inference. Recommendation: return the strings as parsed and leave
+conversion to the caller; numeric coercion of "1,234" and "12.5%" is a guess. Also decide
+whether `df` returns the frame itself or a copy when the input was a DataFrame.
+
 ## [rtd-slug] Read the Docs slug — **open, Steve to decide**
 
 The 6.0 docs publish under the existing **`greater-tables-project`** slug, so
